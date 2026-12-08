@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NASYAW - Bean Plant Nutrient Monitoring</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Socket.IO untuk menerima data realtime dari backend -->
+    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+
+        <div class="logo">
+            NASY<span>.YAW</span> ✿
+        </div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#monitoring">Monitoring</a>
+            <a href="#insight">Insights</a>
+        </nav>
+
+        <a href="#monitoring" class="nav-button">
+            Let's Monitor ↗
+        </a>
+
+    </header>
+
+
+    <!-- ================= HERO SECTION ================= -->
+    <section class="hero" id="home">
+
+        <div class="hero-text">
+
+            <p class="eyebrow">
+                ✳ SMART GROW LAB PROJECT
+            </p>
+
+            <h1>
+                Growing<br>
+                Better <span>Beans!</span>
+            </h1>
+
+            <p class="hero-description">
+                Kenali kondisi nutrisi tanaman buncis melalui
+                pemantauan pH dan TDS secara real-time.
+                Karena tanaman sehat dimulai dari nutrisi yang tepat!
+            </p>
+
+            <a href="#monitoring" class="main-button">
+                Explore Monitoring →
+            </a>
+
+            <div class="hero-note">
+                <span>🌱</span>
+                <p>Little plants, big possibilities!</p>
+            </div>
+
+        </div>
+
+
+        <div class="hero-image">
+
+            <div class="image-circle">
+                <div class="plant-illustration">
+                    🌿
+                </div>
+            </div>
+
+            <div class="floating-note note-one">
+                Grow with love ♡
+            </div>
+
+            <div class="floating-note note-two">
+                Bean diary ✿
+            </div>
+
+            <div class="star star-one">✦</div>
+            <div class="star star-two">✳</div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= MARQUEE ================= -->
+    <section class="marquee">
+
+        <div>
+            GROW • MONITOR • NURTURE •
+            GROW • MONITOR • NURTURE •
+            GROW • MONITOR • NURTURE •
+        </div>
+
+    </section>
+
+
+    <!-- ================= ABOUT SECTION ================= -->
+    <section class="about section" id="about">
+
+        <div class="section-label">
+            01 — ABOUT THE PROJECT
+        </div>
+
+
+        <div class="about-content">
+
+            <div>
+                <h2>
+                    A little care<br>
+                    goes a <span>long way.</span>
+                </h2>
+            </div>
+
+
+            <div class="about-description">
+
+                <p>
+                    NASY.YAW merupakan website monitoring nutrisi tanaman
+                    buncis yang dirancang untuk membantu memantau kondisi
+                    larutan nutrisi melalui dua parameter utama, yaitu
+                    tingkat keasaman (pH) dan Total Dissolved Solids (TDS).
+                </p>
+
+                <p>
+                    Data diperoleh dari sensor yang terhubung dengan ESP32
+                    dan dikirimkan ke website melalui jaringan Wi-Fi.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ABOUT PHOTO GALLERY -->
+        <div class="about-gallery">
+
+
+            <!-- FOTO TANAMAN BUNCIS -->
+            <div class="about-photo photo-plant">
+
+                <img
+                    src="./images/tanaman-buncis.jpg.jpeg"
+                    alt="Tanaman buncis yang menjadi objek monitoring"
+                >
+
+                <div class="photo-caption">
+
+                    <span>
+                        01 — OUR LITTLE BEANS 🌱
+                    </span>
+
+                    <p>
+                        Growing with care, one plant at a time.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOTO PERANGKAT IOT -->
+            <div class="about-photo photo-device">
+
+                <img
+                    src="./images/perangkat-iot.jpg.jpeg"
+                    alt="Perangkat IoT untuk monitoring nutrisi tanaman buncis"
+                >
+
+                <div class="photo-caption">
+
+                    <span>
+                        02 — THE MONITORING SYSTEM ⚙
+                    </span>
+
+                    <p>
+                        Technology meets plant care.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= MONITORING SECTION ================= -->
+    <section class="monitoring section" id="monitoring">
+
+        <div class="section-label">
+            02 — LIVE MONITORING
+        </div>
+
+
+        <div class="monitor-heading">
+
+            <div>
+
+                <h2>
+                    Plant's <span>Condition</span>
+                </h2>
+
+                <p>
+                    Let's see how our little beans are doing today!
+                </p>
+
+            </div>
+
+
+            <div class="live-status">
+
+                <span class="live-dot"></span>
+
+                <span id="connection-status">
+                    Connecting...
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- SENSOR GRID -->
+        <div class="sensor-grid">
+
+
+            <!-- PH SENSOR -->
+            <div class="sensor-card ph-card">
+
+                <div class="card-top">
+
+                    <span class="sensor-icon">
+                        💧
+                    </span>
+
+                    <span class="sensor-tag">
+                        SENSOR 01
+                    </span>
+
+                </div>
+
+                <p class="sensor-name">
+                    Acidity Level
+                </p>
+
+                <h3>pH</h3>
+
+                <div class="sensor-value">
+
+                    <span id="ph-value">--</span>
+
+                    <small>pH</small>
+
+                </div>
+
+                <div class="sensor-description">
+                    <span id="ph-status">
+                        Menunggu data
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- TDS SENSOR -->
+            <div class="sensor-card tds-card">
+
+                <div class="card-top">
+
+                    <span class="sensor-icon">
+                        🧪
+                    </span>
+
+                    <span class="sensor-tag">
+                        SENSOR 02
+                    </span>
+
+                </div>
+
+                <p class="sensor-name">
+                    Total Dissolved Solids
+                </p>
+
+                <h3>TDS</h3>
+
+                <div class="sensor-value">
+
+                    <span id="tds-value">--</span>
+
+                    <small>ppm</small>
+
+                </div>
+
+                <div class="sensor-description">
+                    <span id="tds-status">
+                        Menunggu data
+                    </span>
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- LAST UPDATE -->
+        <div class="last-update">
+
+            Last update:
+            <span id="last-update">
+                Belum ada data
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= INSIGHTS SECTION ================= -->
+    <section class="insights section" id="insight">
+
+        <div class="section-label">
+            03 — PLANT INSIGHTS
+        </div>
+
+
+        <h2>
+            Understanding <span>the parameters.</span>
+        </h2>
+
+
+        <div class="insight-grid">
+
+
+            <!-- PH INFORMATION -->
+            <div class="insight-card">
+
+                <div class="insight-icon">
+                    💧
+                </div>
+
+                <h3>Apa itu pH?</h3>
+
+                <p>
+                    pH menunjukkan tingkat keasaman atau kebasaan
+                    larutan nutrisi tanaman.
+                </p>
+
+            </div>
+
+
+            <!-- TDS INFORMATION -->
+            <div class="insight-card">
+
+                <div class="insight-icon">
+                    🧪
+                </div>
+
+                <h3>Apa itu TDS?</h3>
+
+                <p>
+                    TDS menunjukkan jumlah zat terlarut dalam air,
+                    termasuk mineral dan nutrisi.
+                </p>
+
+            </div>
+
+
+            <!-- MONITORING INFORMATION -->
+            <div class="insight-card">
+
+                <div class="insight-icon">
+                    🌱
+                </div>
+
+                <h3>Kenapa Harus Dipantau?</h3>
+
+                <p>
+                    Pemantauan membantu mengetahui perubahan kondisi
+                    larutan nutrisi tanaman buncis.
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+
+        <div class="footer-logo">
+            NASY.YAW ✿
+        </div>
+
+        <p>
+            Growing better beans, one data at a time.
+        </p>
+
+        <small>
+            © 2026 NASY.YAW — Bean Plant Monitoring Project
+        </small>
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script src="script.js"></script>
+
+</body>
+</html>
