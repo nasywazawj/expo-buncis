@@ -1,117 +1,225 @@
+// ==========================================
+// 1. FIREBASE CONFIGURATION
+// ==========================================
 
-const API_BASE = "http://localhost:3000";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+    getDatabase,
+    ref,
+    onValue,
+    query,
+    limitToLast
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// Elemen HTML
+const firebaseConfig = {
+    apiKey: "AIzaSyBEfFlCnCdZyyUiUgwRK-y5gydTCLlRC-M",
+    authDomain: "data-sensor-e17ed.firebaseapp.com",
+    databaseURL: "https://data-sensor-e17ed-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "data-sensor-e17ed",
+    storageBucket: "data-sensor-e17ed.firebasestorage.app",
+    messagingSenderId: "922303269174",
+    appId: "1:922303269174:web:702ee53c0b8f789ba38b97",
+    measurementId: "G-VGL6TNSHE8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ==========================================
+// 2. DOM ELEMENTS
+// ==========================================
+
 const phValue = document.getElementById("ph-value");
 const tdsValue = document.getElementById("tds-value");
+const moistureValue = document.getElementById("moisture-value");
+const temperatureValue = document.getElementById("temperature-value");
 
 const phStatus = document.getElementById("ph-status");
 const tdsStatus = document.getElementById("tds-status");
+const moistureStatus = document.getElementById("moisture-status");
+const temperatureStatus = document.getElementById("temperature-status");
 
 const lastUpdate = document.getElementById("last-update");
 const connectionStatus = document.getElementById("connection-status");
-
 const liveDot = document.querySelector(".live-dot");
+const historyBody = document.getElementById("history-body");
 
+let latestReading = null;
+let hasHistoryRecords = false;
 
-// Menampilkan status koneksi
+// ==========================================
+// 3. STATUS HELPERS
+// ==========================================
+
 function updateConnection(status) {
-    connectionStatus.textContent = status;
+    if (connectionStatus) {
+        connectionStatus.textContent = status;
+    }
 
-    liveDot.classList.remove("connected", "disconnected");
-
-    if (status === "Connected") {
-        liveDot.classList.add("connected");
-    } else {
-        liveDot.classList.add("disconnected");
+    if (liveDot) {
+        liveDot.classList.remove("connected", "disconnected");
+        liveDot.classList.add(status === "Connected" ? "connected" : "disconnected");
     }
 }
 
-
-// Menentukan keterangan pH
 function getPHStatus(ph) {
     if (ph < 0 || ph > 14) return "Nilai tidak valid";
-    if (ph < 7) return "Asam";
-    if (ph === 7) return "Netral";
+    if (ph < 6.0) return "Terlalu Asam";
+    if (ph <= 7.5) return "Ideal";
     return "Basa";
 }
 
-
-// Menentukan keterangan TDS
 function getTDSStatus(tds) {
     if (tds < 0) return "Nilai tidak valid";
-    if (tds === 0) return "Tidak ada zat terlarut terukur";
-    return "Terdapat zat terlarut";
+    if (tds === 0) return "Belum ada nutrisi terlarut";
+    if (tds < 500) return "Nutrisi Rendah";
+    if (tds <= 1200) return "Nutrisi Ideal";
+    return "Nutrisi Tinggi";
 }
 
+function getMoistureStatus(moisture) {
+    if (moisture < 0 || moisture > 100) return "Nilai tidak valid";
+    if (moisture < 30) return "Tanah Kering";
+    if (moisture <= 70) return "Lembap Ideal";
+    return "Terlalu Basah";
+}
 
-// Memperbarui tampilan data sensor
-function updateSensor(data) {
-    if (typeof data.ph !== "number" ||
-        typeof data.tds !== "number") {
+function getTemperatureStatus(temp) {
+    if (temp < 15) return "Terlalu Dingin";
+    if (temp <= 30) return "Suhu Ideal";
+    return "Suhu Tinggi";
+}
+
+function normalizeReading(data) {
+    if (!data || typeof data !== "object") return null;
+
+    const ph = Number(data.ph);
+    const tds = Number(data.tds);
+    const moisture = Number(data.kelembapan_tanah ?? data.soilMoisture ?? data.soil);
+    const temperature = Number(data.suhu ?? data.temperature);
+
+    if (![ph, tds, moisture, temperature].every(Number.isFinite)) {
+        return null;
+    }
+
+    return {
+        ph,
+        tds,
+        moisture,
+        temperature,
+        timestamp: data.timestamp || Date.now()
+    };
+}
+
+function formatTimestamp(ts) {
+    const date = new Date(ts);
+    if (Number.isNaN(date.getTime())) {
+        return String(ts);
+    }
+    return date.toLocaleString("id-ID");
+}
+
+// ==========================================
+// 4. UI RENDERERS
+// ==========================================
+
+function updateSensorUI(rawData) {
+    const data = normalizeReading(rawData);
+    if (!data) return;
+
+    latestReading = data;
+
+    if (phValue) phValue.textContent = data.ph.toFixed(2);
+    if (tdsValue) tdsValue.textContent = data.tds.toFixed(0);
+    if (moistureValue) moistureValue.textContent = data.moisture.toFixed(0);
+    if (temperatureValue) temperatureValue.textContent = data.temperature.toFixed(1);
+
+    if (phStatus) phStatus.textContent = getPHStatus(data.ph);
+    if (tdsStatus) tdsStatus.textContent = getTDSStatus(data.tds);
+    if (moistureStatus) moistureStatus.textContent = getMoistureStatus(data.moisture);
+    if (temperatureStatus) temperatureStatus.textContent = getTemperatureStatus(data.temperature);
+
+    if (lastUpdate) {
+        lastUpdate.textContent = formatTimestamp(data.timestamp);
+    }
+
+    if (!hasHistoryRecords) {
+        renderHistoryRows([data]);
+    }
+}
+
+function renderHistoryRows(rows) {
+    if (!historyBody) return;
+
+    if (!rows.length) {
+        historyBody.innerHTML = `
+            <tr>
+                <td colspan="5">Belum ada data riwayat di Firebase.</td>
+            </tr>
+        `;
         return;
     }
 
-    phValue.textContent = data.ph.toFixed(2);
-    tdsValue.textContent = data.tds.toFixed(0);
-
-    phStatus.textContent = getPHStatus(data.ph);
-    tdsStatus.textContent = getTDSStatus(data.tds);
-
-    const time = data.timestamp
-        ? new Date(data.timestamp)
-        : new Date();
-
-    lastUpdate.textContent = time.toLocaleString("id-ID");
+    historyBody.innerHTML = rows
+        .map(
+            (row) => `
+            <tr>
+                <td>${formatTimestamp(row.timestamp)}</td>
+                <td>${row.ph.toFixed(2)}</td>
+                <td>${row.tds.toFixed(0)}</td>
+                <td>${row.moisture.toFixed(0)}%</td>
+                <td>${row.temperature.toFixed(1)}°C</td>
+            </tr>
+        `
+        )
+        .join("");
 }
 
+// ==========================================
+// 5. FIREBASE REALTIME LISTENERS
+// ==========================================
 
-// Mengambil data terakhir dari backend
-async function getLatestData() {
-    try {
-        const response = await fetch(`${API_BASE}/api/latest`);
+const connectedRef = ref(db, ".info/connected");
+onValue(connectedRef, (snapshot) => {
+    updateConnection(snapshot.val() === true ? "Connected" : "Disconnected");
+});
 
-        if (!response.ok) {
-            throw new Error("Gagal mengambil data");
+const latestRef = ref(db, "buncis_monitoring/latest");
+onValue(
+    latestRef,
+    (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            updateSensorUI(data);
         }
-
-        const result = await response.json();
-
-        if (result && result.ph !== undefined) {
-            updateSensor(result);
-        }
-
-        updateConnection("Connected");
-
-    } catch (error) {
-        console.error(error);
+    },
+    (error) => {
+        console.error("[Firebase latest] Error:", error);
         updateConnection("Disconnected");
     }
-}
+);
 
+const historyQuery = query(ref(db, "buncis_monitoring/history"), limitToLast(20));
+onValue(
+    historyQuery,
+    (snapshot) => {
+        const rows = [];
+        snapshot.forEach((child) => {
+            const normalized = normalizeReading(child.val());
+            if (normalized) {
+                rows.push(normalized);
+            }
+        });
 
-// Koneksi realtime menggunakan Socket.IO
-const socket = io(API_BASE);
-
-socket.on("connect", () => {
-    console.log("Terhubung ke backend");
-    updateConnection("Connected");
-
-    getLatestData();
-});
-
-socket.on("disconnect", () => {
-    console.log("Koneksi terputus");
-    updateConnection("Disconnected");
-});
-
-
-// Menerima data terbaru dari ESP32
-socket.on("sensor:update", (data) => {
-    console.log("Data sensor terbaru:", data);
-    updateSensor(data);
-});
-
-
-// Mengambil data awal ketika website dibuka
-getLatestData();
+        if (rows.length > 0) {
+            hasHistoryRecords = true;
+            renderHistoryRows(rows.reverse());
+        } else {
+            hasHistoryRecords = false;
+            renderHistoryRows(latestReading ? [latestReading] : []);
+        }
+    },
+    (error) => {
+        console.error("[Firebase history] Error:", error);
+    }
+);

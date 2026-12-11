@@ -1,45 +1,30 @@
 
-/* =========================================
-   BEAN.IO — BEAN PLANT MONITORING WEBSITE
-   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap');
 
-/* GOOGLE FONTS */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
-
-
-/* =========================================
-   GLOBAL STYLE
-   ========================================= */
+/* ================= GENERAL ================= */
 
 :root {
     --cream: #fffaf0;
-    --cream-dark: #f5f0e5;
-    --green-dark: #304b37;
-    --green: #63856a;
-    --green-light: #a6bd9b;
-    --sage: #eaf1e6;
-    --pink: #f4ded8;
-    --yellow: #f5e9bd;
-    --text: #657469;
-    --white: #ffffff;
+    --sage: #eaf2e5;
+    --sage-dark: #a9bd9d;
+    --green: #294b38;
+    --green-light: #688673;
+    --text: #68766d;
+    --white: #fffefa;
+    --pink: #f7eee9;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-}
-
-html {
     scroll-behavior: smooth;
-    scroll-padding-top: 90px;
 }
 
 body {
     font-family: 'DM Sans', sans-serif;
     background: var(--cream);
-    color: var(--green-dark);
-    overflow-x: hidden;
+    color: var(--green);
 }
 
 a {
@@ -47,126 +32,160 @@ a {
     color: inherit;
 }
 
-button {
-    font-family: inherit;
+.section {
+    padding: 100px 10%;
+}
+
+.section-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #91a58e;
+    margin-bottom: 45px;
 }
 
 
-/* =========================================
-   NAVBAR
-   ========================================= */
+/* ================= NAVBAR ================= */
 
 .navbar {
     width: 100%;
-    min-height: 85px;
-    padding: 20px 10%;
+    padding: 25px 10%;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     background: var(--cream);
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 1px solid rgba(48, 75, 55, 0.08);
 }
 
 .logo {
     font-family: 'Playfair Display', serif;
-    font-size: 24px;
+    font-size: 27px;
     font-weight: 700;
-    color: var(--green-dark);
+    color: var(--green);
 }
 
 .logo span {
-    color: var(--green-light);
+    color: var(--sage-dark);
 }
 
 .navbar nav {
     display: flex;
-    align-items: center;
-    gap: 35px;
+    gap: 38px;
 }
 
 .navbar nav a {
-    font-size: 13px;
+    position: relative;
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 25px;
+    font-size: 15px;
     color: var(--text);
-    transition: 0.3s;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .navbar nav a:hover {
+    background: #e8efe2;
     color: var(--green);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(41, 75, 56, 0.10);
+}
+
+.navbar nav a:active {
+    transform: translateY(2px) scale(0.96);
+    background: #d5e2ce;
+    box-shadow: inset 0 2px 5px rgba(41, 75, 56, 0.15);
+}
+
+.navbar nav a.active {
+    background: #e4eddf;
+    color: var(--green);
+    font-weight: 700;
+    box-shadow: inset 0 1px 3px rgba(41, 75, 56, 0.08);
 }
 
 .nav-button {
-    padding: 12px 22px;
-    border-radius: 30px;
-    background: var(--green-dark);
+    background: var(--green);
     color: white;
-    font-size: 12px;
-    transition: 0.3s;
+    padding: 15px 27px;
+    border-radius: 35px;
+    font-size: 14px;
+    transition: all 0.2s ease;
 }
 
 .nav-button:hover {
-    background: var(--green);
-    transform: translateY(-2px);
+    background: #496b53;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 15px rgba(41, 75, 56, 0.18);
+}
+
+.nav-button:active {
+    transform: translateY(2px) scale(0.96);
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.2);
 }
 
 
-/* =========================================
-   HERO SECTION
-   ========================================= */
+/* ================= HERO ================= */
 
 .hero {
-    min-height: 660px;
-    padding: 100px 10%;
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    min-height: 650px;
+    padding: 90px 10%;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 50px;
+    background: var(--sage);
+}
+
+.hero-text {
+    max-width: 570px;
 }
 
 .eyebrow {
-    color: var(--green);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 3px;
+    letter-spacing: 2px;
+    color: var(--green-light);
     margin-bottom: 25px;
 }
 
 .hero h1 {
     font-family: 'Playfair Display', serif;
-    font-size: clamp(65px, 7vw, 100px);
+    font-size: clamp(60px, 7vw, 90px);
     line-height: 1.05;
-    color: var(--green-dark);
-    font-weight: 600;
+    color: var(--green);
 }
 
 .hero h1 span {
-    color: var(--green-light);
+    color: #9caf91;
     font-style: italic;
 }
 
 .hero-description {
-    max-width: 450px;
-    margin-top: 28px;
-    font-size: 15px;
+    max-width: 480px;
+    margin-top: 30px;
     line-height: 1.9;
     color: var(--text);
+    font-size: 16px;
 }
 
 .main-button {
     display: inline-block;
     margin-top: 30px;
-    padding: 15px 27px;
-    border-radius: 30px;
-    background: var(--green-dark);
+    padding: 16px 28px;
+    background: var(--green);
     color: white;
-    font-size: 13px;
+    border-radius: 35px;
     transition: 0.3s;
 }
 
 .main-button:hover {
-    background: var(--green);
+    background: #496b53;
     transform: translateY(-3px);
 }
 
@@ -175,123 +194,107 @@ button {
     align-items: center;
     gap: 12px;
     margin-top: 45px;
-    color: var(--green);
-    font-size: 12px;
+    color: var(--text);
 }
 
 .hero-note span {
     font-size: 25px;
 }
 
-
-/* HERO ILLUSTRATION */
-
 .hero-image {
-    min-height: 430px;
     position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
+    width: 420px;
+    height: 420px;
+    flex-shrink: 0;
 }
 
+/* Lingkaran tempat tanaman 3D ditampilkan */
 .image-circle {
-    width: 350px;
-    height: 350px;
+    width: 330px;
+    height: 330px;
     border-radius: 50%;
-    background: var(--sage);
+    background: #d4e3cc;
     display: flex;
     justify-content: center;
     align-items: center;
+    overflow: hidden;
     position: relative;
 }
 
-.plant-illustration {
-    font-size: 150px;
-    filter: drop-shadow(5px 10px 8px rgba(48, 75, 55, 0.12));
+/* Container Three.js */
+#bean-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#bean-3d:active {
+    cursor: grabbing;
+}
+
+#bean-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .floating-note {
     position: absolute;
+    background: var(--cream);
     padding: 13px 20px;
-    background: white;
     border-radius: 30px;
-    box-shadow: 0 8px 25px rgba(48, 75, 55, 0.08);
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 14px;
-    color: var(--green);
+    box-shadow: 0 5px 20px #294b3810;
+    font-size: 13px;
 }
 
 .note-one {
-    top: 65px;
+    top: 60px;
     right: 0;
-    transform: rotate(5deg);
 }
 
 .note-two {
     bottom: 65px;
     left: 0;
-    transform: rotate(-5deg);
 }
 
 .star {
     position: absolute;
-    color: #c3a66a;
+    color: #91a58e;
     font-size: 35px;
 }
 
 .star-one {
     top: 20px;
-    left: 60px;
+    left: 30px;
 }
 
 .star-two {
-    right: 35px;
-    bottom: 35px;
+    bottom: 20px;
+    right: 30px;
 }
 
 
-/* =========================================
-   MARQUEE
-   ========================================= */
+/* ================= MARQUEE ================= */
 
 .marquee {
-    background: var(--green-dark);
+    background: var(--green);
     color: white;
     overflow: hidden;
-    padding: 19px 0;
+    padding: 20px 0;
     white-space: nowrap;
-}
-
-.marquee div {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 19px;
+    font-size: 14px;
+    font-weight: 600;
     letter-spacing: 3px;
-    text-align: center;
 }
 
 
-/* =========================================
-   GENERAL SECTION
-   ========================================= */
-
-.section {
-    padding: 110px 10%;
-}
-
-.section-label {
-    color: #91a58b;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    margin-bottom: 60px;
-}
-
-
-/* =========================================
-   ABOUT SECTION
-   ========================================= */
+/* ================= ABOUT ================= */
 
 .about {
     background: var(--cream);
@@ -300,26 +303,25 @@ button {
 .about-content {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 90px;
+    gap: 80px;
     align-items: center;
 }
 
 .about-content h2 {
     font-family: 'Playfair Display', serif;
-    font-size: clamp(45px, 5vw, 68px);
+    font-size: clamp(45px, 5vw, 70px);
     line-height: 1.2;
-    font-weight: 600;
-    color: var(--green-dark);
+    color: var(--green);
 }
 
 .about-content h2 span {
-    color: var(--green-light);
+    color: #9caf91;
     font-style: italic;
 }
 
 .about-description {
     color: var(--text);
-    font-size: 16px;
+    font-size: 17px;
     line-height: 2;
 }
 
@@ -332,55 +334,54 @@ button {
 
 .about-gallery {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
     margin-top: 75px;
 }
 
 .about-photo {
+    position: relative;
+    height: 430px;
+    border-radius: 25px;
     overflow: hidden;
-    border-radius: 22px;
     background: #dcebd7;
-    box-shadow: 0 12px 30px rgba(48, 75, 55, 0.06);
 }
 
 .about-photo img {
-    display: block;
     width: 100%;
-    height: 390px;
+    height: 100%;
     object-fit: cover;
-    object-position: center;
-    transition: transform 0.5s ease;
+    display: block;
+    transition: transform 0.5s;
 }
 
 .about-photo:hover img {
-    transform: scale(1.04);
+    transform: scale(1.05);
 }
 
 .photo-caption {
-    padding: 22px;
-    background: var(--white);
-    color: var(--green-dark);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 35px 25px 25px;
+    color: white;
+    background: linear-gradient(transparent, #142b1ddd);
 }
 
 .photo-caption span {
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 12px;
     letter-spacing: 1.5px;
+    font-weight: 700;
 }
 
 .photo-caption p {
     margin-top: 8px;
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 16px;
-    color: var(--green);
+    font-size: 15px;
 }
 
 
-/* =========================================
-   MONITORING SECTION
-   ========================================= */
+/* ================= MONITORING ================= */
 
 .monitoring {
     background: var(--sage);
@@ -391,50 +392,49 @@ button {
     justify-content: space-between;
     align-items: center;
     gap: 25px;
-    margin-bottom: 50px;
+    margin-bottom: 45px;
 }
 
 .monitor-heading h2,
 .insights h2 {
     font-family: 'Playfair Display', serif;
-    font-size: clamp(42px, 5vw, 65px);
-    color: var(--green-dark);
-    font-weight: 600;
+    font-size: clamp(45px, 5vw, 65px);
+    color: var(--green);
 }
 
 .monitor-heading h2 span,
 .insights h2 span {
-    color: var(--green-light);
+    color: #a5b99b;
     font-style: italic;
 }
 
 .monitor-heading p {
-    margin-top: 15px;
     color: var(--text);
-    font-size: 14px;
+    margin-top: 15px;
+    font-size: 16px;
 }
 
 
-/* LIVE STATUS */
+/* CONNECTION STATUS */
 
 .live-status {
     display: flex;
     align-items: center;
     gap: 10px;
     background: white;
-    padding: 12px 20px;
+    padding: 15px 22px;
     border-radius: 30px;
     color: var(--text);
-    font-size: 12px;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .live-dot {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
+    background: #e6bd5b;
     border-radius: 50%;
-    background: #e6b95e;
     display: inline-block;
-    box-shadow: 0 0 0 4px rgba(230, 185, 94, 0.15);
 }
 
 
@@ -442,139 +442,134 @@ button {
 
 .sensor-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 25px;
 }
 
 .sensor-card {
+    background: var(--white);
+    border-radius: 28px;
     padding: 35px;
-    border-radius: 25px;
     min-height: 310px;
-    background: white;
-    position: relative;
-    overflow: hidden;
-    transition: 0.3s;
+    transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .sensor-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 15px 30px rgba(48, 75, 55, 0.08);
+    box-shadow: 0 15px 35px #294b3810;
 }
 
 .ph-card {
-    background: #fffdf6;
+    background: #fffefa;
 }
 
 .tds-card {
-    background: #f9f3ee;
+    background: #f9f4ef;
+}
+
+.soil-card {
+    background: #f4f5e9;
+}
+
+.dht-card {
+    background: #f4f1e9;
 }
 
 .card-top {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
 }
 
 .sensor-icon {
-    font-size: 28px;
+    font-size: 32px;
 }
 
 .sensor-tag {
-    padding: 8px 13px;
-    border-radius: 20px;
     background: var(--sage);
-    color: var(--green);
-    font-size: 10px;
+    color: var(--green-light);
+    padding: 10px 16px;
+    border-radius: 25px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
 .sensor-name {
-    margin-top: 35px;
     color: var(--text);
-    font-size: 13px;
+    font-size: 15px;
+    margin-top: 45px;
 }
 
 .sensor-card h3 {
-    margin-top: 5px;
     font-family: 'Playfair Display', serif;
-    font-size: 32px;
-    color: var(--green-dark);
+    font-size: 40px;
+    margin-top: 8px;
+    color: var(--green);
 }
 
 .sensor-value {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    margin-top: 15px;
+    gap: 12px;
+    margin-top: 25px;
 }
 
 .sensor-value span {
     font-family: 'Playfair Display', serif;
-    font-size: 60px;
-    font-weight: 600;
-    color: var(--green);
+    font-size: 55px;
+    font-weight: 700;
+    color: var(--green-light);
 }
 
 .sensor-value small {
+    font-size: 17px;
+    color: var(--text);
+}
+
+.sensor-description {
+    margin-top: 20px;
+    color: var(--green-light);
+    font-size: 14px;
+}
+
+.last-update {
+    margin-top: 35px;
     color: var(--text);
     font-size: 14px;
 }
 
-.sensor-description {
-    margin-top: 10px;
-    color: var(--green);
-    font-size: 12px;
-}
-
-.last-update {
-    margin-top: 30px;
-    text-align: right;
-    color: var(--text);
-    font-size: 12px;
+.last-update span {
+    font-weight: 700;
 }
 
 
-/* =========================================
-   INSIGHTS SECTION
-   ========================================= */
+/* ================= INSIGHTS ================= */
 
 .insights {
     background: var(--cream);
 }
 
-.insights .section-label {
-    margin-bottom: 35px;
-}
-
 .insights h2 {
-    margin-bottom: 55px;
+    margin-bottom: 50px;
 }
 
 .insight-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
+    gap: 25px;
 }
 
 .insight-card {
-    padding: 35px 28px;
-    min-height: 260px;
-    border-radius: 22px;
-    background: var(--sage);
+    padding: 35px;
+    background: #f0f4eb;
+    border-radius: 25px;
+    min-height: 230px;
     transition: 0.3s;
 }
 
-.insight-card:nth-child(2) {
-    background: var(--pink);
-}
-
-.insight-card:nth-child(3) {
-    background: var(--yellow);
-}
-
 .insight-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
 }
 
 .insight-icon {
@@ -584,27 +579,25 @@ button {
 
 .insight-card h3 {
     font-family: 'Playfair Display', serif;
-    font-size: 23px;
-    color: var(--green-dark);
+    font-size: 24px;
     margin-bottom: 15px;
+    color: var(--green);
 }
 
 .insight-card p {
-    font-size: 13px;
-    line-height: 1.9;
     color: var(--text);
+    line-height: 1.8;
+    font-size: 14px;
 }
 
 
-/* =========================================
-   FOOTER
-   ========================================= */
+/* ================= FOOTER ================= */
 
 footer {
-    padding: 65px 10%;
-    text-align: center;
-    background: var(--green-dark);
+    background: var(--green);
     color: white;
+    text-align: center;
+    padding: 65px 20px;
 }
 
 .footer-logo {
@@ -615,20 +608,17 @@ footer {
 }
 
 footer p {
-    font-size: 13px;
-    color: #d2dfd0;
+    color: #d8e2d3;
     margin-bottom: 25px;
 }
 
 footer small {
-    font-size: 11px;
-    color: #a9bea8;
+    color: #b8c9b7;
+    font-size: 12px;
 }
 
 
-/* =========================================
-   RESPONSIVE DESIGN
-   ========================================= */
+/* ================= RESPONSIVE ================= */
 
 @media (max-width: 900px) {
 
@@ -640,76 +630,17 @@ footer small {
         gap: 18px;
     }
 
-    .hero {
-        padding: 80px 7%;
-        gap: 20px;
-    }
-
     .section {
-        padding: 85px 7%;
-    }
-
-    .about-content {
-        gap: 40px;
-    }
-
-    .image-circle {
-        width: 280px;
-        height: 280px;
-    }
-
-    .about-photo img {
-        height: 320px;
-    }
-
-}
-
-
-@media (max-width: 650px) {
-
-    .navbar {
-        flex-wrap: wrap;
-        gap: 18px;
-        padding: 18px 6%;
-    }
-
-    .navbar nav {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        gap: 22px;
-    }
-
-    .navbar nav a {
-        font-size: 11px;
-    }
-
-    .nav-button {
-        font-size: 10px;
-        padding: 10px 15px;
+        padding: 75px 6%;
     }
 
     .hero {
-        grid-template-columns: 1fr;
-        padding: 70px 7%;
-        text-align: center;
-    }
-
-    .hero h1 {
-        font-size: 65px;
-    }
-
-    .hero-description {
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .hero-note {
-        justify-content: center;
+        padding: 70px 6%;
     }
 
     .hero-image {
-        min-height: 340px;
+        width: 320px;
+        height: 320px;
     }
 
     .image-circle {
@@ -717,25 +648,57 @@ footer small {
         height: 260px;
     }
 
-    .plant-illustration {
-        font-size: 110px;
+    .about-content {
+        gap: 40px;
     }
 
-    .note-one {
-        right: 0;
+    .sensor-card {
+        padding: 28px;
     }
 
-    .note-two {
-        left: 0;
+    .insight-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 20px;
     }
 
-    .section {
-        padding: 75px 7%;
+    .navbar nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
     }
 
-    .section-label {
-        margin-bottom: 35px;
-        font-size: 10px;
+    .nav-button {
+        padding: 12px 18px;
+        font-size: 12px;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-image {
+        width: 280px;
+        height: 280px;
+    }
+
+    .image-circle {
+        width: 220px;
+        height: 220px;
+    }
+
+    .hero-note {
+        justify-content: center;
     }
 
     .about-content {
@@ -743,31 +706,19 @@ footer small {
         gap: 30px;
     }
 
-    .about-content h2 {
-        font-size: 48px;
-    }
-
-    .about-description {
-        font-size: 14px;
-    }
-
     .about-gallery {
         grid-template-columns: 1fr;
+        gap: 20px;
         margin-top: 45px;
     }
 
-    .about-photo img {
-        height: 300px;
+    .about-photo {
+        height: 350px;
     }
 
     .monitor-heading {
         flex-direction: column;
         align-items: flex-start;
-    }
-
-    .monitor-heading h2,
-    .insights h2 {
-        font-size: 43px;
     }
 
     .sensor-grid {
@@ -776,19 +727,13 @@ footer small {
 
     .sensor-card {
         min-height: 280px;
-        padding: 28px;
     }
 
     .insight-grid {
         grid-template-columns: 1fr;
     }
 
-    .insight-card {
-        min-height: auto;
+    .section {
+        padding: 65px 7%;
     }
-
-    .last-update {
-        text-align: left;
-    }
-
 }

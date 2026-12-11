@@ -1,123 +1,136 @@
 const express = require("express");
-const { db } = require("../config/firebase");
+const { db, DEFAULT_DATABASE_URL } = require("../config/firebase");
 
 const router = express.Router();
 
-let latestSensor = null;
+const DATABASE_URL = process.env.FIREBASE_DATABASE_URL || DEFAULT_DATABASE_URL;
+const LATEST_PATH = "buncis_monitoring/latest";
+const HISTORY_PATH = "buncis_monitoring/history";
 
-/**
- * Validate and normalize incoming sensor payload.
- */
+// Normalisasi data dari ESP32 maupun frontend
 function parseSensorPayload(body) {
   const ph = Number(body?.ph);
   const tds = Number(body?.tds);
+  const kelembapan_tanah = Number(
+    body?.kelembapan_tanah ?? body?.soilMoisture ?? body?.soil
+  );
+  const suhu = Number(body?.suhu ?? body?.temperature);
 
-  if (!Number.isFinite(ph) || !Number.isFinite(tds)) {
+  if (![ph, tds, kelembapan_tanah, suhu].every(Number.isFinite)) {
     return null;
   }
 
-  return {
+  const payload = {
     ph,
     tds,
-    timestamp: body?.timestamp || new Date().toISOString(),
+    kelembapan_tanah,
+    suhu,
+    timestamp: body?.timestamp || Date.now(),
   };
+
+  if (Number.isFinite(Number(body?.ec))) {
+    payload.ec = Number(body.ec);
+  }
+  if (Number.isFinite(Number(body?.kelembapan_udara))) {
+    payload.kelembapan_udara = Number(body.kelembapan_udara);
+  }
+
+  return payload;
 }
 
-/**
- * Save sensor reading to Firestore when Firebase is configured.
- */
-async function saveReading(reading) {
-  if (!db) return;
-
-  await db.collection("sensors").add({
-    ...reading,
-    createdAt: Date.now(),
-  });
-}
-
-// GET /api/latest - Ambil data sensor terbaru (dipakai frontend saat load awal)
+// GET /api/latest
 router.get("/latest", async (req, res) => {
   try {
-    if (latestSensor) {
-      return res.json(latestSensor);
-    }
-
     if (db) {
-      const snapshot = await db
-        .collection("sensors")
-        .orderBy("createdAt", "desc")
-        .limit(1)
-        .get();
-
-      if (!snapshot.empty) {
-        const doc = snapshot.docs[0].data();
-        latestSensor = {
-          ph: doc.ph,
-          tds: doc.tds,
-          timestamp: doc.timestamp,
-        };
-        return res.json(latestSensor);
-      }
+      const snapshot = await db.ref(LATEST_PATH).once("value");
+      return res.json(snapshot.val() || {});
     }
 
-    return res.json({});
+    const response = await fetch(`${DATABASE_URL}/${LATEST_PATH}.json`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    return res.json(data || {});
   } catch (error) {
-    console.error("[GET /api/latest] Error:", error.message);
+    console.error("[GET latest]", error.message);
     return res.status(500).json({ error: "Gagal mengambil data terbaru" });
   }
 });
 
-// GET /api/history - Ambil riwayat pembacaan sensor terbaru
+// GET /api/history?limit=50
 router.get("/history", async (req, res) => {
   try {
-    if (!db) {
-      return res.json(latestSensor ? [latestSensor] : []);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
+
+    if (db) {
+      const snapshot = await db
+        .ref(HISTORY_PATH)
+        .orderByKey()
+        .limitToLast(limit)
+        .once("value");
+
+      const history = [];
+      snapshot.forEach((child) => {
+        history.push({ id: child.key, ...child.val() });
+      });
+
+      return res.json(history.reverse());
     }
 
-    const limit = Math.min(Number(req.query.limit) || 50, 200);
-    const snapshot = await db
-      .collection("sensors")
-      .orderBy("createdAt", "desc")
-      .limit(limit)
-      .get();
-
-    const history = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
+    const response = await fetch(
+      `${DATABASE_URL}/${HISTORY_PATH}.json?orderBy="$key"&limitToLast=${limit}`
+    );
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = (await response.json()) || {};
+    const history = Object.entries(data)
+      .map(([id, value]) => ({ id, ...value }))
+      .reverse();
 
     return res.json(history);
   } catch (error) {
-    console.error("[GET /api/history] Error:", error.message);
+    console.error("[GET history]", error.message);
     return res.status(500).json({ error: "Gagal mengambil riwayat sensor" });
   }
 });
 
-// POST /api/sensor - Terima data dari ESP32, simpan ke Firebase, & broadcast via Socket.IO
+// POST /api/sensor
 router.post("/sensor", async (req, res) => {
   const reading = parseSensorPayload(req.body);
+
   if (!reading) {
     return res.status(400).json({
-      error: "Payload tidak valid. Kirim { ph: number, tds: number }.",
+      error: "Data sensor tidak lengkap atau tidak valid",
     });
   }
 
   try {
-    latestSensor = reading;
-    await saveReading(reading);
+    if (!db) {
+      return res.status(503).json({
+        error:
+          "Firebase Admin belum aktif. Lengkapi backend/serviceAccountKey.json terlebih dahulu.",
+      });
+    }
+
+    await db.ref(LATEST_PATH).set(reading);
+    await db.ref(HISTORY_PATH).push(reading);
 
     const io = req.app.get("io");
     if (io) {
       io.emit("sensor:update", reading);
     }
 
+    console.log("[Sensor] Data berhasil disimpan:", reading);
+
     return res.status(201).json({
       message: "Data sensor berhasil diterima",
       data: reading,
     });
   } catch (error) {
-    console.error("[POST /api/sensor] Error:", error.message);
-    return res.status(500).json({ error: "Gagal menyimpan data sensor" });
+    console.error("[POST sensor]", error.message);
+    return res.status(500).json({ error: "Gagal menyimpan data ke Firebase" });
   }
 });
 

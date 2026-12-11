@@ -6,12 +6,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NASYAW - Bean Plant Nutrient Monitoring</title>
+    <meta name="description"
+        content="BeanSense merupakan website monitoring tanaman buncis berbasis IoT untuk memantau pH, TDS, kelembapan tanah, dan suhu secara real-time.">
 
+    <title>BeanSense - Bean Plant Monitoring</title>
+
+    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
 
-    <!-- Socket.IO untuk menerima data realtime dari backend -->
-    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
 </head>
 
 <body>
@@ -20,14 +32,15 @@
     <header class="navbar">
 
         <div class="logo">
-            NASY<span>.YAW</span> ✿
+            Bean<span>.Sense</span> ✿
         </div>
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#monitoring">Monitoring</a>
-            <a href="#insight">Insights</a>
+        <nav aria-label="Navigasi utama">
+            <a href="#home" class="nav-link">Home</a>
+            <a href="#about" class="nav-link">About</a>
+            <a href="#monitoring" class="nav-link">Monitoring</a>
+            <a href="#history" class="nav-link">History</a>
+            <a href="#insight" class="nav-link">Insights</a>
         </nav>
 
         <a href="#monitoring" class="nav-button">
@@ -38,130 +51,107 @@
 
 
     <!-- ================= HERO SECTION ================= -->
-    <section class="hero" id="home">
+    <main>
 
-        <div class="hero-text">
+        <section class="hero" id="home">
 
-            <p class="eyebrow">
-                ✳ SMART GROW LAB PROJECT
-            </p>
+            <div class="hero-text">
 
-            <h1>
-                Growing<br>
-                Better <span>Beans!</span>
-            </h1>
+                <p class="eyebrow">
+                    ✳ SMART GROW LAB PROJECT
+                </p>
 
-            <p class="hero-description">
-                Kenali kondisi nutrisi tanaman buncis melalui
-                pemantauan pH dan TDS secara real-time.
-                Karena tanaman sehat dimulai dari nutrisi yang tepat!
-            </p>
+                <h1>
+                    Growing<br>
+                    Better <span>Beans!</span>
+                </h1>
 
-            <a href="#monitoring" class="main-button">
-                Explore Monitoring →
-            </a>
+                <p class="hero-description">
+                    Kenali kondisi tanaman buncis melalui pemantauan
+                    nutrisi, kelembapan tanah, dan suhu secara real-time.
+                </p>
 
-            <div class="hero-note">
-                <span>🌱</span>
-                <p>Little plants, big possibilities!</p>
-            </div>
+                <a href="#monitoring" class="main-button">
+                    Explore Monitoring →
+                </a>
 
-        </div>
-
-
-        <div class="hero-image">
-
-            <div class="image-circle">
-                <div class="plant-illustration">
-                    🌿
+                <div class="hero-note">
+                    <span>🌱</span>
+                    <p>Little plants, big possibilities!</p>
                 </div>
+
             </div>
 
-            <div class="floating-note note-one">
-                Grow with love ♡
+
+            <!-- HERO 3D PLANT -->
+            <div class="hero-image">
+
+                <div class="image-circle">
+
+                    <!-- Tempat render tanaman buncis 3D -->
+                    <div id="bean-3d" aria-label="Model tanaman buncis 3D"></div>
+
+                </div>
+
+                <div class="floating-note note-one">
+                    Grow with love ♡
+                </div>
+
+                <div class="floating-note note-two">
+                    Bean diary ✿
+                </div>
+
+                <div class="star star-one">✦</div>
+                <div class="star star-two">✳</div>
+
             </div>
 
-            <div class="floating-note note-two">
-                Bean diary ✿
-            </div>
-
-            <div class="star star-one">✦</div>
-            <div class="star star-two">✳</div>
-
-        </div>
-
-    </section>
+        </section>
 
 
-    <!-- ================= MARQUEE ================= -->
-    <section class="marquee">
-
-        <div>
-            GROW • MONITOR • NURTURE •
-            GROW • MONITOR • NURTURE •
-            GROW • MONITOR • NURTURE •
-        </div>
-
-    </section>
-
-
-    <!-- ================= ABOUT SECTION ================= -->
-    <section class="about section" id="about">
-
-        <div class="section-label">
-            01 — ABOUT THE PROJECT
-        </div>
-
-
-        <div class="about-content">
+        <!-- ================= MARQUEE ================= -->
+        <section class="marquee" aria-label="Project slogan">
 
             <div>
-                <h2>
-                    A little care<br>
-                    goes a <span>long way.</span>
-                </h2>
+                GROW • MONITOR • NURTURE •
+                GROW • MONITOR • NURTURE •
+                GROW • MONITOR • NURTURE •
             </div>
 
+        </section>
 
-            <div class="about-description">
 
-                <p>
-                    NASY.YAW merupakan website monitoring nutrisi tanaman
-                    buncis yang dirancang untuk membantu memantau kondisi
-                    larutan nutrisi melalui dua parameter utama, yaitu
-                    tingkat keasaman (pH) dan Total Dissolved Solids (TDS).
-                </p>
+        <!-- ================= ABOUT SECTION ================= -->
+        <section class="about section" id="about">
 
-                <p>
-                    Data diperoleh dari sensor yang terhubung dengan ESP32
-                    dan dikirimkan ke website melalui jaringan Wi-Fi.
-                </p>
-
+            <div class="section-label">
+                01 — ABOUT THE PROJECT
             </div>
 
-        </div>
+            <div class="about-content">
 
+                <div>
+                    <h2>
+                        A little care<br>
+                        goes a <span>long way.</span>
+                    </h2>
+                </div>
 
-        <!-- ABOUT PHOTO GALLERY -->
-        <div class="about-gallery">
-
-
-            <!-- FOTO TANAMAN BUNCIS -->
-            <div class="about-photo photo-plant">
-
-                <img
-                    src="./images/tanaman-buncis.jpg.jpeg"
-                    alt="Tanaman buncis yang menjadi objek monitoring"
-                >
-
-                <div class="photo-caption">
-
-                    <span>
-                        01 — OUR LITTLE BEANS 🌱
-                    </span>
+                <div class="about-description">
 
                     <p>
-                        Growing with care, one plant at a time.
+                        BeanSense merupakan website monitoring tanaman
+                        buncis yang dirancang untuk membantu memantau
+                        kondisi tanaman dan lingkungannya melalui
+                        beberapa parameter, yaitu tingkat keasaman
+                        (pH), Total Dissolved Solids (TDS), kelembapan
+                        tanah (Soil Moisture), dan suhu udara.
+                    </p>
+
+                    <p>
+                        Data diperoleh dari sensor yang terhubung dengan
+                        ESP32 dan dikirimkan ke website melalui jaringan
+                        Wi-Fi untuk ditampilkan secara real-time.
                     </p>
 
                 </div>
@@ -169,243 +159,355 @@
             </div>
 
 
-            <!-- FOTO PERANGKAT IOT -->
-            <div class="about-photo photo-device">
+            <!-- ABOUT PHOTO GALLERY -->
+            <div class="about-gallery">
 
-                <img
-                    src="./images/perangkat-iot.jpg.jpeg"
-                    alt="Perangkat IoT untuk monitoring nutrisi tanaman buncis"
-                >
+                <!-- FOTO TANAMAN BUNCIS -->
+                <div class="about-photo photo-plant">
 
-                <div class="photo-caption">
+                    <img
+                        src="./images/tanaman-buncis.jpg.jpeg"
+                        alt="Tanaman buncis yang menjadi objek monitoring"
+                        loading="lazy"
+                    >
 
-                    <span>
-                        02 — THE MONITORING SYSTEM ⚙
-                    </span>
+                    <div class="photo-caption">
+
+                        <span>
+                            01 — OUR LITTLE BEANS 🌱
+                        </span>
+
+                        <p>
+                            Growing with care, one plant at a time.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FOTO PERANGKAT IOT -->
+                <div class="about-photo photo-device">
+
+                    <img
+                        src="./images/perangkat-iot.jpg.jpeg"
+                        alt="Perangkat IoT untuk monitoring tanaman buncis"
+                        loading="lazy"
+                    >
+
+                    <div class="photo-caption">
+
+                        <span>
+                            02 — THE MONITORING SYSTEM ⚙
+                        </span>
+
+                        <p>
+                            Technology meets plant care.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= MONITORING SECTION ================= -->
+        <section class="monitoring section" id="monitoring">
+
+            <div class="section-label">
+                02 — LIVE MONITORING
+            </div>
+
+            <div class="monitor-heading">
+
+                <div>
+
+                    <h2>
+                        Plant's <span>Condition</span>
+                    </h2>
 
                     <p>
-                        Technology meets plant care.
+                        Let's see how our little beans are doing today!
                     </p>
 
                 </div>
 
-            </div>
+                <div class="live-status">
 
+                    <span class="live-dot"></span>
 
-        </div>
-
-    </section>
-
-
-    <!-- ================= MONITORING SECTION ================= -->
-    <section class="monitoring section" id="monitoring">
-
-        <div class="section-label">
-            02 — LIVE MONITORING
-        </div>
-
-
-        <div class="monitor-heading">
-
-            <div>
-
-                <h2>
-                    Plant's <span>Condition</span>
-                </h2>
-
-                <p>
-                    Let's see how our little beans are doing today!
-                </p>
-
-            </div>
-
-
-            <div class="live-status">
-
-                <span class="live-dot"></span>
-
-                <span id="connection-status">
-                    Connecting...
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <!-- SENSOR GRID -->
-        <div class="sensor-grid">
-
-
-            <!-- PH SENSOR -->
-            <div class="sensor-card ph-card">
-
-                <div class="card-top">
-
-                    <span class="sensor-icon">
-                        💧
-                    </span>
-
-                    <span class="sensor-tag">
-                        SENSOR 01
+                    <span id="connection-status">
+                        Connecting...
                     </span>
 
                 </div>
 
-                <p class="sensor-name">
-                    Acidity Level
-                </p>
+            </div>
 
-                <h3>pH</h3>
 
-                <div class="sensor-value">
+            <!-- SENSOR GRID -->
+            <div class="sensor-grid">
 
-                    <span id="ph-value">--</span>
 
-                    <small>pH</small>
+                <!-- SENSOR 01: pH -->
+                <div class="sensor-card ph-card">
+
+                    <div class="card-top">
+                        <span class="sensor-icon">💧</span>
+                        <span class="sensor-tag">SENSOR 01</span>
+                    </div>
+
+                    <p class="sensor-name">Acidity Level</p>
+
+                    <h3>pH</h3>
+
+                    <div class="sensor-value">
+                        <span id="ph-value">--</span>
+                        <small>pH</small>
+                    </div>
+
+                    <div class="sensor-description">
+                        <span id="ph-status">Menunggu data</span>
+                    </div>
 
                 </div>
 
-                <div class="sensor-description">
-                    <span id="ph-status">
-                        Menunggu data
-                    </span>
+
+                <!-- SENSOR 02: TDS -->
+                <div class="sensor-card tds-card">
+
+                    <div class="card-top">
+                        <span class="sensor-icon">🧪</span>
+                        <span class="sensor-tag">SENSOR 02</span>
+                    </div>
+
+                    <p class="sensor-name">Total Dissolved Solids</p>
+
+                    <h3>TDS</h3>
+
+                    <div class="sensor-value">
+                        <span id="tds-value">--</span>
+                        <small>ppm</small>
+                    </div>
+
+                    <div class="sensor-description">
+                        <span id="tds-status">Menunggu data</span>
+                    </div>
+
+                </div>
+
+
+                <!-- SENSOR 03: SOIL MOISTURE -->
+                <div class="sensor-card moisture-card">
+
+                    <div class="card-top">
+                        <span class="sensor-icon">🌱</span>
+                        <span class="sensor-tag">SENSOR 03</span>
+                    </div>
+
+                    <p class="sensor-name">Soil Moisture</p>
+
+                    <h3>Soil Moisture</h3>
+
+                    <div class="sensor-value">
+                        <span id="moisture-value">--</span>
+                        <small>%</small>
+                    </div>
+
+                    <div class="sensor-description">
+                        <span id="moisture-status">Menunggu data</span>
+                    </div>
+
+                </div>
+
+
+                <!-- SENSOR 04: TEMPERATURE -->
+                <div class="sensor-card temperature-card">
+
+                    <div class="card-top">
+                        <span class="sensor-icon">🌡️</span>
+                        <span class="sensor-tag">SENSOR 04</span>
+                    </div>
+
+                    <p class="sensor-name">Air Temperature</p>
+
+                    <h3>Temperature</h3>
+
+                    <div class="sensor-value">
+                        <span id="temperature-value">--</span>
+                        <small>°C</small>
+                    </div>
+
+                    <div class="sensor-description">
+                        <span id="temperature-status">Menunggu data</span>
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- LAST UPDATE -->
+            <div class="last-update">
+
+                Last update:
+                <span id="last-update">Belum ada data</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= HISTORY SECTION ================= -->
+        <section class="history section" id="history">
+
+            <div class="section-label">
+                03 — MONITORING HISTORY
+            </div>
+
+            <div class="history-heading">
+
+                <div>
+                    <h2>
+                        Growing <span>Records.</span>
+                    </h2>
+
+                    <p>
+                        Riwayat hasil pemantauan kondisi tanaman buncis
+                        yang tersimpan di Firebase.
+                    </p>
                 </div>
 
             </div>
 
 
-            <!-- TDS SENSOR -->
-            <div class="sensor-card tds-card">
+            <!-- HISTORY TABLE -->
+            <div class="history-table-wrapper">
 
-                <div class="card-top">
+                <table class="history-table">
 
-                    <span class="sensor-icon">
-                        🧪
-                    </span>
+                    <thead>
+                        <tr>
+                            <th scope="col">Waktu</th>
+                            <th scope="col">pH</th>
+                            <th scope="col">TDS (ppm)</th>
+                            <th scope="col">Soil Moisture (%)</th>
+                            <th scope="col">Suhu (°C)</th>
+                        </tr>
+                    </thead>
 
-                    <span class="sensor-tag">
-                        SENSOR 02
-                    </span>
+                    <tbody id="history-body">
 
-                </div>
+                        <tr>
+                            <td colspan="5">
+                                Menunggu data riwayat dari Firebase...
+                            </td>
+                        </tr>
 
-                <p class="sensor-name">
-                    Total Dissolved Solids
-                </p>
+                    </tbody>
 
-                <h3>TDS</h3>
-
-                <div class="sensor-value">
-
-                    <span id="tds-value">--</span>
-
-                    <small>ppm</small>
-
-                </div>
-
-                <div class="sensor-description">
-                    <span id="tds-status">
-                        Menunggu data
-                    </span>
-                </div>
+                </table>
 
             </div>
 
+            <p class="history-note">
+                Data ditampilkan berdasarkan catatan monitoring
+                yang tersimpan di database.
+            </p>
 
-        </div>
-
-
-        <!-- LAST UPDATE -->
-        <div class="last-update">
-
-            Last update:
-            <span id="last-update">
-                Belum ada data
-            </span>
-
-        </div>
-
-    </section>
+        </section>
 
 
-    <!-- ================= INSIGHTS SECTION ================= -->
-    <section class="insights section" id="insight">
+        <!-- ================= INSIGHTS SECTION ================= -->
+        <section class="insights section" id="insight">
 
-        <div class="section-label">
-            03 — PLANT INSIGHTS
-        </div>
+            <div class="section-label">
+                04 — PLANT INSIGHTS
+            </div>
 
+            <h2>
+                Understanding <span>the parameters.</span>
+            </h2>
 
-        <h2>
-            Understanding <span>the parameters.</span>
-        </h2>
-
-
-        <div class="insight-grid">
+            <div class="insight-grid">
 
 
-            <!-- PH INFORMATION -->
-            <div class="insight-card">
+                <!-- PH INFORMATION -->
+                <div class="insight-card">
 
-                <div class="insight-icon">
-                    💧
+                    <div class="insight-icon">💧</div>
+
+                    <h3>Apa itu pH?</h3>
+
+                    <p>
+                        pH menunjukkan tingkat keasaman atau kebasaan
+                        larutan nutrisi tanaman.
+                    </p>
+
                 </div>
 
-                <h3>Apa itu pH?</h3>
 
-                <p>
-                    pH menunjukkan tingkat keasaman atau kebasaan
-                    larutan nutrisi tanaman.
-                </p>
+                <!-- TDS INFORMATION -->
+                <div class="insight-card">
+
+                    <div class="insight-icon">🧪</div>
+
+                    <h3>Apa itu TDS?</h3>
+
+                    <p>
+                        TDS menunjukkan jumlah zat terlarut dalam air,
+                        termasuk mineral dan nutrisi.
+                    </p>
+
+                </div>
+
+
+                <!-- SOIL MOISTURE INFORMATION -->
+                <div class="insight-card">
+
+                    <div class="insight-icon">🌱</div>
+
+                    <h3>Apa itu Soil Moisture?</h3>
+
+                    <p>
+                        Soil Moisture menunjukkan tingkat kelembapan
+                        tanah pada media tanam.
+                    </p>
+
+                </div>
+
+
+                <!-- TEMPERATURE INFORMATION -->
+                <div class="insight-card">
+
+                    <div class="insight-icon">🌡️</div>
+
+                    <h3>Apa itu Suhu?</h3>
+
+                    <p>
+                        Suhu menunjukkan kondisi temperatur udara
+                        di sekitar tanaman buncis.
+                    </p>
+
+                </div>
+
 
             </div>
 
+        </section>
 
-            <!-- TDS INFORMATION -->
-            <div class="insight-card">
-
-                <div class="insight-icon">
-                    🧪
-                </div>
-
-                <h3>Apa itu TDS?</h3>
-
-                <p>
-                    TDS menunjukkan jumlah zat terlarut dalam air,
-                    termasuk mineral dan nutrisi.
-                </p>
-
-            </div>
-
-
-            <!-- MONITORING INFORMATION -->
-            <div class="insight-card">
-
-                <div class="insight-icon">
-                    🌱
-                </div>
-
-                <h3>Kenapa Harus Dipantau?</h3>
-
-                <p>
-                    Pemantauan membantu mengetahui perubahan kondisi
-                    larutan nutrisi tanaman buncis.
-                </p>
-
-            </div>
-
-
-        </div>
-
-    </section>
+    </main>
 
 
     <!-- ================= FOOTER ================= -->
     <footer>
 
         <div class="footer-logo">
-            NASY.YAW ✿
+            Bean.Sense ✿
         </div>
 
         <p>
@@ -413,14 +515,19 @@
         </p>
 
         <small>
-            © 2026 NASY.YAW — Bean Plant Monitoring Project
+            © 2026 BeanSense — Bean Plant Monitoring Project
         </small>
 
     </footer>
 
 
     <!-- ================= JAVASCRIPT ================= -->
-    <script src="script.js"></script>
+
+    <!-- Firebase dan fungsi website -->
+    <script type="module" src="./script.js"></script>
+
+    <!-- Tanaman buncis 3D Three.js -->
+    <script type="module" src="./plant3d.js"></script>
 
 </body>
 </html>
