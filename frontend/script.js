@@ -3,14 +3,21 @@
 // ==========================================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import {
     getDatabase,
     ref,
-    onValue,
-    query,
-    limitToLast,
-    push
+    onValue
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    query,
+    orderBy,
+    limit,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBEfFlCnCdZyyUiUgwRK-y5gydTCLlRC-M",
@@ -25,6 +32,15 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
+const firestore = getFirestore(app);
+
+isSupported()
+    .then((supported) => {
+        if (supported) getAnalytics(app);
+    })
+    .catch(() => {});
+
+const HISTORY_COLLECTION = "riwayat_sensor";
 
 // ==========================================
 // 2. DOM ELEMENTS
@@ -48,7 +64,6 @@ const saveButton = document.getElementById("save-data-btn");
 const saveFeedback = document.getElementById("save-feedback");
 
 let latestReading = null;
-let hasHistoryRecords = false;
 
 // ==========================================
 // 3. STATUS HELPERS
@@ -110,7 +125,7 @@ function normalizeReading(data) {
         tds,
         moisture,
         temperature,
-        timestamp: data.timestamp || Date.now()
+        timestamp: data.createdAt || data.timestamp || Date.now()
     };
 }
 
@@ -149,10 +164,6 @@ function updateSensorUI(rawData) {
     if (saveButton) {
         saveButton.disabled = false;
     }
-
-    if (!hasHistoryRecords) {
-        renderHistoryRows([data]);
-    }
 }
 
 function renderHistoryRows(rows) {
@@ -161,7 +172,9 @@ function renderHistoryRows(rows) {
     if (!rows.length) {
         historyBody.innerHTML = `
             <tr>
-                <td colspan="5">Belum ada data riwayat di Firebase.</td>
+                <td colspan="5" class="history-empty">
+                    Belum ada data riwayat tersimpan. Klik "Simpan ke Riwayat" untuk menyimpan data.
+                </td>
             </tr>
         `;
         return;
@@ -183,7 +196,7 @@ function renderHistoryRows(rows) {
 }
 
 // ==========================================
-// 5. FIREBASE REALTIME LISTENERS
+// 5. REALTIME DATABASE (LIVE SENSOR)
 // ==========================================
 
 const connectedRef = ref(db, ".info/connected");
@@ -201,39 +214,37 @@ onValue(
         }
     },
     (error) => {
-        console.error("[Firebase latest] Error:", error);
+        console.error("[Firebase RTDB latest] Error:", error);
         updateConnection("Disconnected");
     }
 );
 
-const historyQuery = query(ref(db, "buncis_monitoring/history"), limitToLast(20));
-onValue(
+// ==========================================
+// 6. CLOUD FIRESTORE (RIWAYAT & TOMBOL SAVE)
+// ==========================================
+
+const historyQuery = query(
+    collection(firestore, HISTORY_COLLECTION),
+    orderBy("createdAt", "desc"),
+    limit(20)
+);
+
+onSnapshot(
     historyQuery,
     (snapshot) => {
         const rows = [];
-        snapshot.forEach((child) => {
-            const normalized = normalizeReading(child.val());
+        snapshot.forEach((doc) => {
+            const normalized = normalizeReading(doc.data());
             if (normalized) {
                 rows.push(normalized);
             }
         });
-
-        if (rows.length > 0) {
-            hasHistoryRecords = true;
-            renderHistoryRows(rows.reverse());
-        } else {
-            hasHistoryRecords = false;
-            renderHistoryRows(latestReading ? [latestReading] : []);
-        }
+        renderHistoryRows(rows);
     },
     (error) => {
-        console.error("[Firebase history] Error:", error);
+        console.error("[Firestore history] Error:", error);
     }
 );
-
-// ==========================================
-// 6. SAVE DATA TO FIREBASE HISTORY
-// ==========================================
 
 function setSaveFeedback(message, isError = false) {
     if (!saveFeedback) return;
@@ -253,18 +264,20 @@ if (saveButton) {
         setSaveFeedback("");
 
         try {
-            await push(ref(db, "buncis_monitoring/history"), {
+            const now = Date.now();
+            await addDoc(collection(firestore, HISTORY_COLLECTION), {
                 ph: latestReading.ph,
                 tds: latestReading.tds,
                 kelembapan_tanah: latestReading.moisture,
                 suhu: latestReading.temperature,
-                timestamp: Date.now()
+                sensorTimestamp: latestReading.timestamp,
+                createdAt: now
             });
 
-            setSaveFeedback("Data berhasil disimpan ke riwayat!");
+            setSaveFeedback("Data berhasil disimpan ke Firestore!");
         } catch (error) {
-            console.error("[Firebase save] Error:", error);
-            setSaveFeedback("Gagal menyimpan data ke Firebase.", true);
+            console.error("[Firestore save] Error:", error);
+            setSaveFeedback("Gagal menyimpan ke Firestore. Cek Firestore Rules.", true);
         } finally {
             saveButton.disabled = false;
             saveButton.textContent = "Simpan ke Riwayat";
