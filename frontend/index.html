@@ -23,7 +23,6 @@
         }
     }
     </script>
-
 </head>
 
 <body>
@@ -50,9 +49,10 @@
     </header>
 
 
-    <!-- ================= HERO SECTION ================= -->
+    <!-- ================= MAIN ================= -->
     <main>
 
+        <!-- ================= HERO SECTION ================= -->
         <section class="hero" id="home">
 
             <div class="hero-text">
@@ -88,8 +88,9 @@
 
                 <div class="image-circle">
 
-                    <!-- Tempat render tanaman buncis 3D -->
-                    <div id="bean-3d" aria-label="Model tanaman buncis 3D"></div>
+                    <div id="bean-3d"
+                        aria-label="Model tanaman buncis 3D">
+                    </div>
 
                 </div>
 
@@ -162,7 +163,6 @@
             <!-- ABOUT PHOTO GALLERY -->
             <div class="about-gallery">
 
-                <!-- FOTO TANAMAN BUNCIS -->
                 <div class="about-photo photo-plant">
 
                     <img
@@ -186,7 +186,6 @@
                 </div>
 
 
-                <!-- FOTO PERANGKAT IOT -->
                 <div class="about-photo photo-device">
 
                     <img
@@ -251,7 +250,6 @@
             <!-- SENSOR GRID -->
             <div class="sensor-grid">
 
-
                 <!-- SENSOR 01: pH -->
                 <div class="sensor-card ph-card">
 
@@ -301,7 +299,7 @@
 
 
                 <!-- SENSOR 03: SOIL MOISTURE -->
-                <div class="sensor-card moisture-card">
+                <div class="sensor-card soil-card">
 
                     <div class="card-top">
                         <span class="sensor-icon">🌱</span>
@@ -347,15 +345,23 @@
 
                 </div>
 
-
             </div>
 
 
-            <!-- LAST UPDATE -->
-            <div class="last-update">
+            <!-- LAST UPDATE & SAVE -->
+            <div class="monitor-footer">
 
-                Last update:
-                <span id="last-update">Belum ada data</span>
+                <div class="last-update">
+                    Last update:
+                    <span id="last-update">Belum ada data</span>
+                </div>
+
+                <div class="save-action">
+                    <button id="save-data-btn" class="save-button" type="button" disabled>
+                        Simpan ke Riwayat
+                    </button>
+                    <span id="save-feedback" class="save-feedback" aria-live="polite"></span>
+                </div>
 
             </div>
 
@@ -385,39 +391,66 @@
             </div>
 
 
-            <!-- HISTORY TABLE -->
-            <div class="history-table-wrapper">
+            <!-- HISTORY CARD -->
+            <div class="history-card">
 
-                <table class="history-table">
+                <div class="history-card-header">
 
-                    <thead>
-                        <tr>
-                            <th scope="col">Waktu</th>
-                            <th scope="col">pH</th>
-                            <th scope="col">TDS (ppm)</th>
-                            <th scope="col">Soil Moisture (%)</th>
-                            <th scope="col">Suhu (°C)</th>
-                        </tr>
-                    </thead>
+                    <div>
+                        <h3>Sensor History</h3>
 
-                    <tbody id="history-body">
+                        <p>
+                            Catatan pembacaan sensor tanaman buncis
+                        </p>
+                    </div>
 
-                        <tr>
-                            <td colspan="5">
-                                Menunggu data riwayat dari Firebase...
-                            </td>
-                        </tr>
+                    <div class="history-badge">
+                        <span class="history-status-dot"></span>
+                        Live Database
+                    </div>
 
-                    </tbody>
+                </div>
 
-                </table>
+
+                <!-- HISTORY TABLE -->
+                <div class="history-table-wrapper">
+
+                    <table class="history-table">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Waktu</th>
+                                <th scope="col">pH</th>
+                                <th scope="col">TDS (ppm)</th>
+                                <th scope="col">Soil Moisture (%)</th>
+                                <th scope="col">Suhu (°C)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="history-body">
+
+                            <tr>
+                                <td colspan="5" class="history-empty">
+                                    Menunggu data riwayat dari Firebase...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <div class="history-footer">
+                    <span>🌱</span>
+                    <p>
+                        Data pemantauan tersimpan berdasarkan
+                        waktu pembacaan sensor.
+                    </p>
+                </div>
 
             </div>
-
-            <p class="history-note">
-                Data ditampilkan berdasarkan catatan monitoring
-                yang tersimpan di database.
-            </p>
 
         </section>
 
@@ -434,7 +467,6 @@
             </h2>
 
             <div class="insight-grid">
-
 
                 <!-- PH INFORMATION -->
                 <div class="insight-card">
@@ -495,7 +527,6 @@
 
                 </div>
 
-
             </div>
 
         </section>
@@ -522,11 +553,7 @@
 
 
     <!-- ================= JAVASCRIPT ================= -->
-
-    <!-- Firebase dan fungsi website -->
     <script type="module" src="./script.js"></script>
-
-    <!-- Tanaman buncis 3D Three.js -->
     <script type="module" src="./plant3d.js"></script>
 
 </body>

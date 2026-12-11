@@ -8,7 +8,8 @@ import {
     ref,
     onValue,
     query,
-    limitToLast
+    limitToLast,
+    push
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -43,6 +44,8 @@ const lastUpdate = document.getElementById("last-update");
 const connectionStatus = document.getElementById("connection-status");
 const liveDot = document.querySelector(".live-dot");
 const historyBody = document.getElementById("history-body");
+const saveButton = document.getElementById("save-data-btn");
+const saveFeedback = document.getElementById("save-feedback");
 
 let latestReading = null;
 let hasHistoryRecords = false;
@@ -143,6 +146,10 @@ function updateSensorUI(rawData) {
         lastUpdate.textContent = formatTimestamp(data.timestamp);
     }
 
+    if (saveButton) {
+        saveButton.disabled = false;
+    }
+
     if (!hasHistoryRecords) {
         renderHistoryRows([data]);
     }
@@ -223,3 +230,44 @@ onValue(
         console.error("[Firebase history] Error:", error);
     }
 );
+
+// ==========================================
+// 6. SAVE DATA TO FIREBASE HISTORY
+// ==========================================
+
+function setSaveFeedback(message, isError = false) {
+    if (!saveFeedback) return;
+    saveFeedback.textContent = message;
+    saveFeedback.classList.toggle("error", isError);
+}
+
+if (saveButton) {
+    saveButton.addEventListener("click", async () => {
+        if (!latestReading) {
+            setSaveFeedback("Belum ada data sensor untuk disimpan.", true);
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Menyimpan...";
+        setSaveFeedback("");
+
+        try {
+            await push(ref(db, "buncis_monitoring/history"), {
+                ph: latestReading.ph,
+                tds: latestReading.tds,
+                kelembapan_tanah: latestReading.moisture,
+                suhu: latestReading.temperature,
+                timestamp: Date.now()
+            });
+
+            setSaveFeedback("Data berhasil disimpan ke riwayat!");
+        } catch (error) {
+            console.error("[Firebase save] Error:", error);
+            setSaveFeedback("Gagal menyimpan data ke Firebase.", true);
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Simpan ke Riwayat";
+        }
+    });
+}
